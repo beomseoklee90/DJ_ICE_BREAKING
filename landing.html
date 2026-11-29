@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Wiki Archive — 휘발되는 AI 에이전트 세션을 나만의 인터랙티브 위키 교재로</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"
+    />
+    <style>
+      :root {
+        --bg: #09090b;
+        --bg-elevated: #111116;
+        --bg-card: rgba(24, 24, 32, 0.72);
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --text: #fafafa;
+        --text-muted: #a1a1aa;
+        --text-dim: #71717a;
+        --accent: #42b883;
+        --accent-indigo: #6366f1;
+        --accent-amber: #f59e0b;
+        --font-sans: "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+      }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.18), transparent 65%),
+          radial-gradient(ellipse 60% 40% at 85% 25%, rgba(66, 184, 131, 0.1), transparent 60%),
+          var(--bg);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* ================= Navbar ================= */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        background: rgba(9, 9, 11, 0.72);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 15px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #42b883, #6366f1);
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        box-shadow: 0 0 18px rgba(66, 184, 131, 0.35);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 13.5px;
+        color: var(--text-muted);
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        background: #fafafa;
+        color: #09090b;
+        font-size: 13px;
+        font-weight: 700;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .nav-cta:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+      }
+
+      /* ================= Layout Helpers ================= */
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      section {
+        padding: 88px 0;
+      }
+
+      .section-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: rgba(66, 184, 131, 0.1);
+        border: 1px solid rgba(66, 184, 131, 0.25);
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 16px;
+      }
+
+      .section-title {
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.25;
+        margin: 0 0 14px;
+      }
+
+      .section-desc {
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        max-width: 660px;
+        margin: 0 0 40px;
+      }
+
+      /* ================= Hero ================= */
+      .hero {
+        padding: 76px 0 64px;
+        text-align: center;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-strong);
+        font-size: 12.5px;
+        color: #d4d4d8;
+        margin-bottom: 24px;
+      }
+
+      .hero-badge span {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.2rem, 5vw, 3.85rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.16;
+        margin: 0 auto 20px;
+        max-width: 860px;
+        background: linear-gradient(180deg, #ffffff 30%, #a1a1aa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero-sub {
+        font-size: clamp(1rem, 1.8vw, 1.18rem);
+        color: var(--text-muted);
+        max-width: 680px;
+        margin: 0 auto 32px;
+      }
+
+      .hero-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 52px;
+      }
+
+      .btn-primary {
+        padding: 13px 26px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #42b883, #10b981);
+        color: #052e16;
+        font-weight: 800;
+        font-size: 14.5px;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 8px 30px rgba(66, 184, 131, 0.3);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 36px rgba(66, 184, 131, 0.42);
+      }
+
+      .btn-secondary {
+        padding: 13px 24px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        font-weight: 600;
+        font-size: 14.5px;
+        border: 1px solid var(--border-strong);
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* ================= Before -> After Interactive Slider ================= */
+      .ba-controls {
+        display: inline-flex;
+        gap: 6px;
+        padding: 5px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 18px;
+      }
+
+      .ba-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .ba-btn.active {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+
+      .ba-stage {
+        position: relative;
+        max-width: 1040px;
+        height: 470px;
+        margin: 0 auto;
+        border-radius: 16px;
+        border: 1px solid var(--border-strong);
+        overflow: hidden;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+        text-align: left;
+        user-select: none;
+      }
+
+      .ba-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Before Layer: Messy AI Chat */
+      .ba-before {
+        z-index: 1;
+        background: #141418;
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .ba-tag {
+        position: absolute;
+        top: 14px;
+        z-index: 2;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        letter-spacing: 0.02em;
+      }
+
+      .ba-tag.before-tag {
+        left: 16px;
+        background: rgba(239, 68, 68, 0.18);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+
+      .ba-tag.after-tag {
+        top: auto;
+        bottom: 14px;
+        right: 16px;
+        background: rgba(15, 23, 42, 0.88);
+        color: #6ee7b7;
+        border: 1px solid rgba(66, 184, 131, 0.5);
+        backdrop-filter: blur(6px);
+      }
+
+      .chat-scroll-mock {
+        margin-top: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        opacity: 0.85;
+        font-size: 12.5px;
+      }
+
+      .chat-bubble {
+        padding: 10px 14px;
+        border-radius: 10px;
+        max-width: 78%;
+        line-height: 1.5;
+      }
+
+      .chat-bubble.user {
+        align-self: flex-end;
+        background: #27272a;
+        color: #e4e4e7;
+      }
+
+      .chat-bubble.ai {
+        align-self: flex-start;
+        background: #18181b;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: #a1a1aa;
+      }
+
+      .chat-code-mess {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        background: #09090b;
+        padding: 8px;
+        border-radius: 6px;
+        margin-top: 6px;
+        color: #71717a;
+        overflow: hidden;
+      }
+
+      /* After Layer: Actual DJ_ICE_BREAKING Workspace */
+      .ba-after {
+        z-index: 2;
+        background: #ffffff;
+        color: #0f172a;
+        display: flex;
+        flex-direction: column;
+        clip-path: inset(0 0 0 50%);
+      }
+
+      .mock-navbar {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 9px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
+        gap: 8px;
+      }
+
+      .mock-cats {
+        display: flex;
+        gap: 5px;
+      }
+
+      .mock-cat {
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: #1e293b;
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+
+      .mock-cat.active {
+        background: #42b883;
+        color: #0f172a;
+      }
+
+      .mock-bgm {
+        background: #1e293b;
+        padding: 3px 8px;
+        border-radius: 6px;
+        color: #fde047;
+        font-size: 11px;
+      }
+
+      .mock-split {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: hidden;
+      }
+
+      .mock-doc {
+        padding: 18px 20px;
+        border-right: 1px solid #e2e8f0;
+        background: #fff;
+        font-size: 12.5px;
+      }
+
+      .mock-doc h4 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: #0f172a;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 8px;
+      }
+
+      .mock-code-card {
+        background: #0f172a;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+
+      .mock-code-head {
+        background: #1e293b;
+        padding: 5px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10.5px;
+        color: #94a3b8;
+      }
+
+      .mock-send-btn {
+        background: #42b883;
+        color: #0f172a;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-weight: 700;
+      }
+
+      .mock-code-card pre {
+        margin: 0;
+        padding: 10px;
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .mock-sandbox {
+        display: flex;
+        flex-direction: column;
+        background: #0f172a;
+      }
+
+      .mock-editor {
+        flex: 1;
+        padding: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: #a7f3d0;
+      }
+
+      .mock-toolbar {
+        background: #1e293b;
+        padding: 5px 10px;
+        display: flex;
+        gap: 6px;
+        font-size: 10.5px;
+      }
+
+      .mock-toolbar span {
+        background: #42b883;
+        color: #0f172a;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 700;
+      }
+
+      .mock-preview {
+        flex: 1;
+        background: #f8fafc;
+        padding: 14px;
+        color: #0f172a;
+        font-size: 12px;
+      }
+
+      .ba-divider {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 2px;
+        background: #42b883;
+        z-index: 10;
+        pointer-events: none;
+        box-shadow: 0 0 14px rgba(66, 184, 131, 0.8);
+      }
+
+      .ba-handle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #42b883;
+        color: #09090b;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      }
+
+      .ba-range {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: ew-resize;
+        z-index: 15;
+        margin: 0;
+      }
+
+      /* ================= Interactive Live Playground ================= */
+      .playground-shell {
+        border-radius: 16px;
+        border: 1px solid var(--border-strong);
+        background: #0f172a;
+        overflow: hidden;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      }
+
+      .pg-navbar {
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .pg-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .pg-cat-btn {
+        background: #1e293b;
+        color: #cbd5e1;
+        border: 1px solid #334155;
+        border-radius: 7px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .pg-cat-btn.active {
+        background: #42b883;
+        color: #0f172a;
+        border-color: #42b883;
+      }
+
+      .pg-select {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 7px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+        max-width: 310px;
+      }
+
+      .pg-bgm {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #1e293b;
+        border: 1px solid #334155;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #fde047;
+      }
+
+      .pg-bgm button {
+        background: transparent;
+        border: none;
+        color: #f8fafc;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .pg-viewer {
+        background: #ffffff;
+        color: #1e293b;
+        height: 440px;
+        overflow-y: auto;
+        padding: 24px 28px;
+      }
+
+      .pg-doc-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e2e8f0;
+      }
+
+      /* Styled elements for embedded HTML fragments inside playground */
+      .pg-viewer .code-block-wrapper {
+        margin: 14px 0;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #0f172a;
+        border: 1px solid #334155;
+      }
+      .pg-viewer .code-block-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #1e293b;
+        padding: 6px 12px;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+      .pg-viewer .send-to-editor-btn {
+        background: #42b883;
+        color: #0f172a;
+        border: none;
+        border-radius: 5px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .pg-viewer pre {
+        margin: 0;
+        padding: 14px;
+        overflow-x: auto;
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+      }
+
+      /* ================= Bento Grid (3-Step Workflow) ================= */
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+      }
+
+      .bento-card {
+        position: relative;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 26px;
+        overflow: hidden;
+        transition: border-color 0.25s ease, transform 0.25s ease;
+      }
+
+      .bento-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          360px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(99, 102, 241, 0.14),
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      .bento-card:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-2px);
+      }
+
+      .bento-card:hover::before {
+        opacity: 1;
+      }
+
+      .span-4 { grid-column: span 4; }
+      .span-6 { grid-column: span 6; }
+      .span-8 { grid-column: span 8; }
+      .span-12 { grid-column: span 12; }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      .bento-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+
+      .bento-card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+
+      .roadmap-pill {
+        display: inline-block;
+        margin-top: 14px;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        color: #fcd34d;
+        font-weight: 600;
+      }
+
+      /* ================= Target & Use-Cases ================= */
+      .uc-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+
+      .uc-tab {
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-muted);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .uc-tab.active {
+        background: rgba(99, 102, 241, 0.16);
+        border-color: rgba(99, 102, 241, 0.5);
+        color: #ffffff;
+      }
+
+      .uc-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 30px;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .uc-panel h3 {
+        margin: 0 0 10px;
+        font-size: 1.3rem;
+      }
+
+      .uc-list {
+        padding-left: 18px;
+        margin: 14px 0 0;
+        color: var(--text-muted);
+        font-size: 14.5px;
+      }
+
+      .uc-list li {
+        margin: 8px 0;
+      }
+
+      .uc-preview-box {
+        background: #09090b;
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        padding: 18px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        color: #a7f3d0;
+        line-height: 1.6;
+      }
+
+      /* ================= Footer CTA ================= */
+      .footer-cta {
+        text-align: center;
+        padding: 80px 24px;
+        border-top: 1px solid var(--border);
+        background: radial-gradient(circle at 50% 100%, rgba(66, 184, 131, 0.12), transparent 60%);
+      }
+
+      .footer-cta h2 {
+        font-size: clamp(1.7rem, 3vw, 2.4rem);
+        margin: 0 0 12px;
+      }
+
+      .footer-cta p {
+        color: var(--text-muted);
+        margin: 0 0 28px;
+      }
+
+      /* ================= Scroll Reveal ================= */
+      .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 0.65s ease, transform 0.65s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 860px) {
+        .nav-links { display: none; }
+        .mock-split { grid-template-columns: 1fr; }
+        .mock-sandbox { display: none; }
+        .span-4, .span-6, .span-8 { grid-column: span 12; }
+        .uc-panel { grid-template-columns: 1fr; }
+        .ba-stage { height: 420px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <a href="#" class="brand">
+          <div class="brand-dot">⚡</div>
+          <span>DJ ICE BREAKING · AI Wiki</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#compare">Before / After</a>
+          <a href="#playground">라이브 데모</a>
+          <a href="#workflow">작동 방식</a>
+          <a href="#usecases">활용 사례</a>
+        </nav>
+        <a href="/?auth=1" class="nav-cta">로그인 / 시작하기 ➔</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. HERO -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-badge">
+            <span>NEW</span> AI 에이전트 시대, 나만의 영구 지식 아카이브
+          </div>
+          <h1>흘러가는 AI 에이전트 대화를,<br />나만의 인터랙티브 위키 교재로.</h1>
+          <p class="hero-sub">
+            IDE 에이전트, 터미널, AI 워크스페이스에서 매일 치열하게 묻고 배우지만 세션이 끝나면 묻혀버리는 핵심 인사이트와 실무 자료들.<br />
+            이제 비즈니스 기획·어학·자격증부터 실무 코드까지, 대화 속 지식을 카테고리별 HTML 위키 교재로 즉시 변환해 영구 소장하세요.
+          </p>
+          <div class="hero-actions">
+            <a href="/?auth=1" class="btn-primary">지금 바로 시작하기 ➔</a>
+            <a href="#playground" class="btn-secondary">라이브 데모 체험 ↓</a>
+          </div>
+
+          <!-- Before / After Interactive Preview -->
+          <div id="compare">
+            <div class="ba-controls">
+              <button type="button" class="ba-btn" data-pos="92">Before: AI 에이전트 세션 로그</button>
+              <button type="button" class="ba-btn active" data-pos="50">50:50 비교</button>
+              <button type="button" class="ba-btn" data-pos="8">After: HTML 위키 교재</button>
+            </div>
+
+            <div class="ba-stage" id="baStage">
+              <!-- BEFORE LAYER -->
+              <div class="ba-layer ba-before">
+                <span class="ba-tag before-tag">BEFORE · 세션 종료 후 묻히는 AI 대화/터미널 로그</span>
+                <div class="chat-scroll-mock">
+                  <div class="chat-bubble user">[Agent Session #42] 아까 정리해준 B2B SaaS 손익분기점(BEP) 계산식과 마진율 비교표 다시 찾아줘.</div>
+                  <div class="chat-bubble ai">
+                    이전 세션 컨텍스트가 압축(Compacted)되어 상단 히스토리에서 스크롤로 찾아야 합니다.
+                    <div class="chat-code-mess">Step 184... BEP = FixedCost / (Price - UnitCost)... [파일 수정 12건, 로그 380줄 경과 — 검색·복습 불가]</div>
+                  </div>
+                  <div class="chat-bubble user">지난주에 정리한 2026년 마케팅 KPI 리포트랑 B2B 계약서 검토 체크리스트도 어디 갔지?</div>
+                  <div class="chat-bubble ai">
+                    서로 다른 4개의 에이전트 세션에 흩어져 있어 한곳에서 모아볼 수 없습니다.
+                  </div>
+                </div>
+              </div>
+
+              <!-- AFTER LAYER -->
+              <div class="ba-layer ba-after" id="baAfter">
+                <span class="ba-tag after-tag">AFTER · 카테고리별 인터랙티브 위키 교재</span>
+                <div class="mock-navbar">
+                  <div class="mock-cats">
+                    <span class="mock-cat active">💼 비즈니스</span>
+                    <span class="mock-cat">💻 Vue 3</span>
+                  </div>
+                  <div class="mock-bgm">🎧 track2.mp3 ▶ ⏭</div>
+                </div>
+                <div class="mock-split">
+                  <div class="mock-doc">
+                    <h4>01강. B2B SaaS 단가 설계 &amp; 손익분기점(BEP) 모델링</h4>
+                    <p style="color:#475569; margin:0 0 8px;">고정비, 변동비, 고객 획득 비용(CAC)을 기반으로 목표 마진율과 회수 기간을 즉시 시뮬레이션합니다.</p>
+                    <div class="mock-code-card">
+                      <div class="mock-code-head">
+                        <span>인터랙티브 계산 모델</span>
+                        <span class="mock-send-btn">실습창으로 보내기 ➔</span>
+                      </div>
+                      <pre>고정비: 2,000만 원 / 월
+구독 단가: 50,000원 (변동비 10,000원)
+손익분기 고객 수 = 500개 기업</pre>
+                    </div>
+                  </div>
+                  <div class="mock-sandbox">
+                    <div class="mock-editor">
+// 실무 기획 &amp; 기술 모두 한곳에<br/>
+const fixedCost = ref(20000000)<br/>
+const marginPerUser = computed(() =&gt; price.value - cost.value)<br/>
+const bepUsers = computed(() =&gt; Math.ceil(fixedCost.value / marginPerUser.value))
+                    </div>
+                    <div class="mock-toolbar">
+                      <span>▶ 즉시 시뮬레이션</span>
+                      <span style="background:#3b82f6;color:#fff;">🙈 에디터 숨기기</span>
+                    </div>
+                    <div class="mock-preview">
+                      <strong>📊 실시간 BEP 시뮬레이터</strong>
+                      <div style="margin-top:8px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;">목표 달성 고객: <strong>500사</strong> ✅ (회수 기간 6.2개월)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ba-divider" id="baDivider">
+                <div class="ba-handle">⇄</div>
+              </div>
+              <input type="range" min="5" max="95" value="50" class="ba-range" id="baRange" aria-label="Before and After comparison slider" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INTERACTIVE LIVE PLAYGROUND -->
+      <section id="playground">
+        <div class="container reveal">
+          <div class="section-eyebrow">Interactive Live Playground</div>
+          <h2 class="section-title">실제 프로젝트 교재를 지금 바로 눌러보세요.</h2>
+          <p class="section-desc">
+            상단 자동 숨김 바에 탑재된 카테고리 탭, 강의 목차 드롭다운, 집중용 BGM 컨트롤, 그리고 실제 저장된 HTML 위키 교재를 아래 미니 뷰어에서 직접 체험할 수 있습니다.
+          </p>
+
+          <div class="playground-shell">
+            <div class="pg-navbar">
+              <div class="pg-left">
+                <button type="button" class="pg-cat-btn active" data-cat="biz">💼 비즈니스 · 기획</button>
+                <button type="button" class="pg-cat-btn" data-cat="vue">💻 Vue 3</button>
+                <select id="pgLessonSelect" class="pg-select" aria-label="강의 선택"></select>
+              </div>
+              <div class="pg-bgm">
+                <span>🎧 <span id="pgTrackName">track2.mp3</span></span>
+                <button type="button" id="pgBgmToggle" title="재생/일시정지">▶</button>
+                <button type="button" id="pgBgmNext" title="다음 트랙">⏭</button>
+              </div>
+            </div>
+
+            <div class="pg-viewer" id="pgViewer">
+              <h3 class="pg-doc-title" id="pgDocTitle">로딩 중...</h3>
+              <div id="pgDocContent"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 3-STEP WORKFLOW (BENTO GRID) -->
+      <section id="workflow">
+        <div class="container reveal">
+          <div class="section-eyebrow">3-Step Workflow</div>
+          <h2 class="section-title">질문하고, 변환하고, 영구 소장하세요.</h2>
+          <p class="section-desc">
+            복잡한 마크다운 정리나 노션 복붙은 끝났습니다. 학습의 흐름을 끊지 않는 3단계 지식 파이프라인을 경험하세요.
+          </p>
+
+          <div class="bento-grid">
+            <div class="bento-card span-4">
+              <span class="step-num">STEP 01</span>
+              <h3>AI 에이전트와 자유롭게 탐구</h3>
+              <p>사업 타당성 분석, 마케팅 KPI, 자격증 개념, 실무 트러블슈팅까지 AI 에이전트와 제약 없이 깊게 질문하고 토론합니다.</p>
+            </div>
+            <div class="bento-card span-4">
+              <span class="step-num">STEP 02</span>
+              <h3>원클릭 HTML 위키 교재 변환</h3>
+              <p>핵심 내용만 시맨틱 HTML 조각으로 즉시 구조화하고, <code>비즈니스</code>·<code>Vue 3</code> 카테고리에 자동 분류합니다.</p>
+            </div>
+            <div class="bento-card span-4">
+              <span class="step-num">STEP 03</span>
+              <h3>위키 아카이빙 &amp; 언제든 복습</h3>
+              <p>자동 숨김 내비게이션과 50:50 인터랙티브 실습창, BGM 플레이어로 몰입감 있게 반복 학습합니다.</p>
+            </div>
+            <div class="bento-card span-8">
+              <span class="step-num">INTERACTIVE &amp; VISUAL</span>
+              <h3>단순 텍스트 메모가 아닌 — 표, 다이어그램, 시뮬레이션까지</h3>
+              <p>비즈니스 프레임워크 비교표와 도식(SVG)은 물론, 필요할 땐 <strong>[실습창으로 보내기 ➔]</strong> 버튼으로 계산기·퀴즈·코드를 브라우저 안에서 즉시 실행합니다.</p>
+            </div>
+            <div class="bento-card span-4">
+              <span class="step-num">PRIVATE OR PUBLIC</span>
+              <h3>로컬 보관 &amp; 선택적 공개 배포</h3>
+              <p>사내 전략·개인 오답노트는 로컬 워크스페이스에만 안전하게 보관하고, 공유하고 싶은 커리큘럼만 웹으로 배포할 수 있습니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TARGET & USE CASES -->
+      <section id="usecases">
+        <div class="container reveal">
+          <div class="section-eyebrow">Target &amp; Use-Cases</div>
+          <h2 class="section-title">당신의 학습 목적에 맞춰 진화합니다.</h2>
+          <p class="section-desc">현업 개발자부터 자격증 수험생까지, 휘발되는 지식을 자산으로 바꾸는 실전 시나리오를 확인하세요.</p>
+
+          <div class="uc-tabs">
+            <button type="button" class="uc-tab active" data-uc="biz">💼 비즈니스 · 기획자</button>
+            <button type="button" class="uc-tab" data-uc="vue">💻 Vue 3 실전 학습자</button>
+          </div>
+
+          <div class="uc-panel" id="ucPanel"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-cta">
+      <div class="container">
+        <h2>어제 배운 AI 지식을, 오늘도 잃어버리고 있나요?</h2>
+        <p>지금 바로 내 워크스페이스의 인터랙티브 HTML 위키 교재를 열어보세요.</p>
+        <a href="/?auth=1" class="btn-primary">내 위키 교재 뷰어로 이동하기 ➔</a>
+      </div>
+    </footer>
+
+    <script>
+      // 1. Before / After Slider Logic
+      const baRange = document.getElementById("baRange");
+      const baAfter = document.getElementById("baAfter");
+      const baDivider = document.getElementById("baDivider");
+      const baBtns = document.querySelectorAll(".ba-btn");
+
+      function setSlider(pct) {
+        baRange.value = pct;
+        baAfter.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        baDivider.style.left = `${pct}%`;
+        baBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.pos) === Number(pct)));
+      }
+
+      baRange.addEventListener("input", (e) => setSlider(e.target.value));
+      baBtns.forEach((btn) => btn.addEventListener("click", () => setSlider(btn.dataset.pos)));
+
+      // 2. Interactive Live Playground (fetches real files from /data/ with rich fallback)
+      const pgCatalog = {
+        biz: [
+          {
+            file: null,
+            title: "1강. B2B SaaS 요금제 설계 & 손익분기점(BEP) 핵심 가이드",
+            fallback: `<p>AI 에이전트와 함께 정리한 <strong>B2B 구독 비즈니스 수익성 분석 프레임워크</strong>입니다. 흩어지기 쉬운 재무 공식과 의사결정 기준을 표와 시뮬레이터로 영구 보관합니다.</p>
+            <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;">
+              <thead><tr style="background:#f8fafc;"><th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">핵심 지표</th><th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">산출 공식</th><th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">건강한 B2B 기준</th></tr></thead>
+              <tbody>
+                <tr><td style="border:1px solid #cbd5e1;padding:8px;"><strong>LTV (고객 생애 가치)</strong></td><td style="border:1px solid #cbd5e1;padding:8px;">객단가(ARPA) × 매출총이익률 ÷ 이탈률</td><td style="border:1px solid #cbd5e1;padding:8px;">CAC의 3배 이상</td></tr>
+                <tr><td style="border:1px solid #cbd5e1;padding:8px;"><strong>CAC 회수 기간</strong></td><td style="border:1px solid #cbd5e1;padding:8px;">신규 고객 획득 비용 ÷ 월 공헌이익</td><td style="border:1px solid #cbd5e1;padding:8px;">12개월 이내</td></tr>
+              </tbody>
+            </table>
+            <div class="code-block-wrapper"><div class="code-block-header"><span>BEP 시뮬레이션 모델</span><button type="button" class="send-to-editor-btn">실습창으로 보내기 ➔</button></div><pre>월 고정비(인건비·서버): 2,000만 원
+기업당 월 구독료: 50,000원 (변동비 10,000원 → 공헌이익 40,000원)
+손익분기점(BEP) = 20,000,000 / 40,000 = 500개 기업</pre></div>`
+          },
+          {
+            file: null,
+            title: "2강. 글로벌 B2B 미팅 & 협상 필수 영어 표현 15선",
+            fallback: `<p>해외 파트너와 일정 조율, 단가 협상, 스펙 조율 시 바로 꺼내 쓰는 실전 비즈니스 표현 아카이브입니다.</p>
+            <ul style="padding-left:20px;line-height:1.8;">
+              <li><strong>일정 조율</strong>: <em>"Could we push the timeline back by a week to ensure quality?"</em> (품질을 위해 일정을 1주일 미룰 수 있을까요?)</li>
+              <li><strong>단가 협상</strong>: <em>"Is there any wiggle room on the licensing fee for an annual contract?"</em> (연간 계약 시 라이선스 비용 조정 여지가 있을까요?)</li>
+              <li><strong>확인 요청</strong>: <em>"Just to make sure we're on the same page..."</em> (서로 같은 의미로 이해했는지 확인차...)</li>
+            </ul>`
+          }
+        ],
+        vue: [
+          {
+            file: "00_reference.html",
+            title: "0강. Vue 3 핵심 문법 & 디렉티브 실전 사전",
+            fallback: `<p>이 문서는 1강~15강 실전 프로젝트를 만들 때 계속 참고하는 <strong>Vue 3 Composition API (<code>&lt;script setup&gt;</code>) 핵심 사전</strong>입니다.</p>
+            <div class="code-block-wrapper"><div class="code-block-header"><span>Vue 3 핵심 문법 종합 샘플</span><button type="button" class="send-to-editor-btn">우측 에디터로 보내기 ➔</button></div><pre>&lt;script setup&gt;
+import { ref, computed } from 'vue'
+const keyword = ref('')
+const filtered = computed(() =&gt; items.value.filter(i =&gt; i.includes(keyword.value)))
+&lt;/script&gt;</pre></div>`
+          },
+          {
+            file: "15_b2b_strict_validation.html",
+            title: "15강. B2B 기업 고객 가입폼 & 까다로운 정규식 Validation",
+            fallback: `<p><strong>Touched(@blur) + Submit 2단계 검증</strong>과 부정형 전방탐색 정규식으로 개인 무료 메일(gmail/naver)을 차단합니다.</p>
+            <div class="code-block-wrapper"><div class="code-block-header"><span>Solution Code (완성 정답)</span><button type="button" class="send-to-editor-btn">우측 에디터로 보내기 ➔</button></div><pre>const REGEX = {
+  bizNo: /^\\d{3}-\\d{2}-\\d{5}$/,
+  corpEmail: /^[a-zA-Z0-9._%+-]+@(?!gmail\\.com$|naver\\.com$)[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/i
+}</pre></div>`
+          }
+        ]
+      };
+
+      const pgSelect = document.getElementById("pgLessonSelect");
+      const pgDocTitle = document.getElementById("pgDocTitle");
+      const pgDocContent = document.getElementById("pgDocContent");
+      const pgCatBtns = document.querySelectorAll(".pg-cat-btn");
+      let currentPgCat = "vue";
+
+      async function loadPgLesson(cat, item) {
+        pgDocTitle.textContent = item.title;
+        if (!item.file) {
+          pgDocContent.innerHTML = item.fallback;
+          return;
+        }
+        try {
+          const res = await fetch(`/data/${cat}/${item.file}`);
+          if (!res.ok) throw new Error("not found");
+          const text = await res.text();
+          const idx = text.indexOf("\n");
+          pgDocTitle.textContent = idx !== -1 ? text.substring(0, idx).trim() : item.title;
+          pgDocContent.innerHTML = idx !== -1 ? text.substring(idx + 1) : text;
+        } catch {
+          pgDocContent.innerHTML = item.fallback;
+        }
+      }
+
+      function renderPgSelect(cat) {
+        currentPgCat = cat;
+        const list = pgCatalog[cat];
+        pgSelect.innerHTML = list.map((item, i) => `<option value="${i}">${item.title}</option>`).join("");
+        loadPgLesson(cat, list[0]);
+      }
+
+      pgCatBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pgCatBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderPgSelect(btn.dataset.cat);
+        });
+      });
+
+      pgSelect.addEventListener("change", (e) => {
+        const item = pgCatalog[currentPgCat][Number(e.target.value)];
+        if (item) loadPgLesson(currentPgCat, item);
+      });
+
+      renderPgSelect("biz");
+
+      // Playground BGM Mock Controls
+      const tracks = ["track2.mp3", "track1.mp3", "track3.mp3", "track4.mp3"];
+      let trackIdx = 0;
+      let isPlaying = false;
+      const pgTrackName = document.getElementById("pgTrackName");
+      const pgBgmToggle = document.getElementById("pgBgmToggle");
+      document.getElementById("pgBgmToggle").addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        pgBgmToggle.textContent = isPlaying ? "⏸" : "▶";
+      });
+      document.getElementById("pgBgmNext").addEventListener("click", () => {
+        trackIdx = (trackIdx + 1) % tracks.length;
+        pgTrackName.textContent = tracks[trackIdx];
+      });
+
+      // 3. Target & Use-Case Tabs
+      const ucData = {
+        biz: {
+          title: "비즈니스 실무자 · 기획 · 마케터",
+          desc: "AI 에이전트와 조사한 시장 분석, 재무 모델, B2B 계약 체크리스트, 외국어 미팅 표현을 카테고리별 사내 위키로 영구 보관합니다.",
+          bullets: [
+            "매번 다시 묻던 KPI 공식·손익분기점·제안서 프레임워크를 1초 만에 찾아 재활용",
+            "비교표와 시각 다이어그램으로 팀원 온보딩 및 보고서 작성 시간 단축",
+            "집중용 BGM을 켜고 모바일에서도 한 손으로 출퇴근길 실무 복습"
+          ],
+          preview: `📁 나의 지식 아카이브/\n ├── 💼 비즈니스/ (SaaS BEP, B2B 계약 체크리스트)\n └── 💻 Vue 3/    (실전 인터랙티브 위키 &amp; 샌드박스)`
+        },
+        vue: {
+          title: "Vue 3 실전 학습자 &amp; 프론트엔드 실무자",
+          desc: "AI 에이전트와 함께 만든 Vue 3 실전 예제(회원가입, 장바구니, B2B 정규식 검증, Pinia)를 50:50 실시간 샌드박스로 복습합니다.",
+          bullets: [
+            "교재 속 [우측 에디터로 보내기 ➔] 버튼 클릭 한 번으로 브라우저에서 즉시 실행",
+            "에디터 숨기기 토글로 실제 웹페이지처럼 넓게 테스트 가능",
+            "모바일 3단 세그먼트 탭(교재 보기 / 코드 입력 / 실행 결과) 완벽 지원"
+          ],
+          preview: `📁 public/data/vue/\n ├── 00_reference.html         (핵심 문법 사전)\n ├── 04_shopping_cart.html     (장바구니 &amp; 쿠폰)\n ├── 14_pinia_global_state.html(Pinia 전역 상태)\n └── 15_b2b_strict_validation.html (B2B 정규식)`
+        }
+      };
+
+      const ucPanel = document.getElementById("ucPanel");
+      const ucTabs = document.querySelectorAll(".uc-tab");
+      function renderUc(key) {
+        const d = ucData[key];
+        ucPanel.innerHTML = `
+          <div>
+            <h3>${d.title}</h3>
+            <p style="color:var(--text-muted);margin:0;">${d.desc}</p>
+            <ul class="uc-list">${d.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+          </div>
+          <pre class="uc-preview-box">${d.preview}</pre>
+        `;
+      }
+      ucTabs.forEach((t) => {
+        t.addEventListener("click", () => {
+          ucTabs.forEach((x) => x.classList.remove("active"));
+          t.classList.add("active");
+          renderUc(t.dataset.uc);
+        });
+      });
+      renderUc("biz");
+
+      // 4. Bento Card Spotlight & Scroll Reveal
+      document.querySelectorAll(".bento-card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        });
+      });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
